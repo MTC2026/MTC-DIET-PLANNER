@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTC Fitness Centre | Darshan N Lal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Outfit:wght@300;400;700;900&display=swap');
+        
+        :root {
+            --mtc-gold: #fbbf24;
+            --mtc-bg: #0a0a0a;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--mtc-bg);
+            color: white;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Intro Animation Styles */
+        #intro-overlay {
+            position: fixed;
+            inset: 0;
+            background: black;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 1s ease-out;
+        }
+
+        .intro-text {
+            font-family: 'Syncopate', sans-serif;
+            font-weight: 700;
+            letter-spacing: 0.5rem;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 1.5s forwards;
+        }
+
+        .by-text {
+            font-size: 0.75rem;
+            letter-spacing: 0.2rem;
+            margin-top: 1rem;
+            color: var(--mtc-gold);
+            opacity: 0;
+            animation: fadeInUp 1.5s forwards 0.8s;
+        }
+
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Main UI Styles */
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .day-node {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .locked {
+            filter: grayscale(1) opacity(0.3);
+            pointer-events: none;
+        }
+
+        .active-day {
+            border: 2px solid var(--mtc-gold);
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+        }
+
+        .diet-img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            background: #1a1a1a;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(251, 191, 36, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--mtc-gold);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="pb-20">
+
+    <!-- Intro Animation Screen -->
+    <div id="intro-overlay">
+        <div class="intro-text text-3xl md:text-5xl text-white">MTC</div>
+        <div class="intro-text text-lg md:text-xl text-white mt-2">FITNESS CENTRE</div>
+        <div class="by-text uppercase">Created by Darshan N Lal</div>
+    </div>
+
+    <!-- App Header -->
+    <header class="p-6 text-center bg-black/50 backdrop-blur-md sticky top-0 z-50 border-b border-white/5">
+        <h1 class="text-2xl font-black tracking-tighter" style="font-family: 'Syncopate'">MTC <span class="text-yellow-500">FITNESS</span></h1>
+    </header>
+
+    <main class="max-w-md mx-auto p-4">
+        
+        <!-- User Welcome & Goal -->
+        <div class="mt-4 mb-8">
+            <h2 class="text-3xl font-black">Weight Loss <br><span class="text-yellow-500">Shred Program</span></h2>
+            <p class="text-gray-400 text-sm mt-2">30 Days of discipline. Start today, finish forever.</p>
+        </div>
+
+        <!-- Progress Track -->
+        <div class="glass p-5 rounded-3xl mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-xs uppercase font-bold tracking-widest text-gray-500">Shred Progress</span>
+                <span id="progress-percent" class="text-yellow-500 font-black">0%</span>
+            </div>
+            <div class="w-full bg-white/5 h-2 rounded-full overflow-hidden">
+                <div id="progress-bar" class="bg-yellow-500 h-full transition-all duration-1000" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Days Grid -->
+        <div id="days-grid" class="grid grid-cols-4 gap-3 mb-10">
+            <!-- JS Injection -->
+        </div>
+
+        <!-- Detail Panel (Hidden initially) -->
+        <div id="detail-panel" class="hidden fixed inset-0 z-[100] bg-black overflow-y-auto p-4">
+            <button onclick="closeDetail()" class="p-4 text-yellow-500 font-bold flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                BACK TO MTC DASHBOARD
+            </button>
+            <div id="detail-content" class="max-w-md mx-auto pt-4"></div>
+        </div>
+
+        <!-- Six Pack & Hand Power (Always Visible) -->
+        <div class="space-y-4 mb-10">
+            <h3 class="text-xl font-black flex items-center"><span class="mr-2">🏋️‍♂️</span> MTC SIGNATURES</h3>
+            <div class="bg-gradient-to-br from-yellow-500 to-yellow-700 p-5 rounded-3xl text-black">
+                <h4 class="font-black text-lg">SIX-PACK ENGAGEMENT</h4>
+                <p class="text-sm font-bold opacity-80 leading-tight">MTC Method: Keep your core tight 100% of the day. This 'Vacuum' technique shrinks the waist faster than crunches.</p>
+            </div>
+            <div class="glass p-5 rounded-3xl">
+                <h4 class="font-black text-yellow-500">HAND POWER (GRIP)</h4>
+                <p class="text-sm text-gray-400 mt-1">Crush strength: Squeeze a rubber ball or towel for 5 minutes daily. Essential for deadlift stability and overall arm power.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center p-8 border-t border-white/5 opacity-30 text-[10px] tracking-widest">
+        MTC FITNESS CENTRE | DARSHAN N LAL © 2024
+    </footer>
+
+    <script>
+        let currentDay = 1;
+        const totalDays = 30;
+
+        // Visual Database for Diet
+        const dietImages = {
+            breakfast: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=200&fit=crop", // Healthy Bowl
+            lunch: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=200&fit=crop", // Salad
+            dinner: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=400&h=200&fit=crop" // Lean Salmon
+        };
+
+        // Initialize App
+        window.onload = () => {
+            // Animation Sequence
+            setTimeout(() => {
+                const overlay = document.getElementById('intro-overlay');
+                overlay.style.opacity = '0';
+                setTimeout(() => overlay.style.display = 'none', 1000);
+            }, 3000);
+
+            // Progress Logic
+            const saved = localStorage.getItem('mtc_day');
+            if (saved) currentDay = parseInt(saved);
+            
+            renderGrid();
+            updateProgressUI();
+        };
+
+        function renderGrid() {
+            const grid = document.getElementById('days-grid');
+            grid.innerHTML = '';
+            for (let i = 1; i <= totalDays; i++) {
+                const isLocked = i > currentLevel();
+                const node = document.createElement('div');
+                node.className = `day-node aspect-square flex items-center justify-center rounded-2xl font-black text-lg 
+                    ${isLocked ? 'locked bg-white/5 border border-white/5' : 'bg-white/10 border border-yellow-500/50 cursor-pointer'} 
+                    ${i === currentDay ? 'active-day' : ''}`;
+                
+                node.innerHTML = i;
+                if (!isLocked) node.onclick = () => openDay(i);
+                grid.appendChild(node);
+            }
+        }
+
+        function currentLevel() { return currentDay; }
+
+        function openDay(day) {
+            const detail = document.getElementById('detail-panel');
+            const content = document.getElementById('detail-content');
+            
+            detail.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+
+            content.innerHTML = `
+                <div class="mb-6">
+                    <h2 class="text-4xl font-black text-yellow-500 mb-1">DAY ${day}</h2>
+                    <p class="text-gray-400 font-bold uppercase tracking-widest text-xs">Weight Loss Phase: Aggressive Shred</p>
+                </div>
+
+                <div class="space-y-6 pb-10">
+                    <!-- Diet Section -->
+                    <div class="glass p-5 rounded-3xl">
+                        <h3 class="font-black text-xl mb-4 flex items-center">
+                            <span class="mr-2">🥗</span> VISUAL DIET PLAN
+                        </h3>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <img src="${dietImages.breakfast}" class="diet-img" alt="Breakfast">
+                                <p class="text-sm font-bold text-yellow-500">BREAKFAST</p>
+                                <p class="text-gray-400 text-sm">3 Scrambled Eggs + 1/2 Avocado. Keep it high fat, zero carb for energy.</p>
+                            </div>
+                            <div>
+                                <img src="${dietImages.lunch}" class="diet-img" alt="Lunch">
+                                <p class="text-sm font-bold text-yellow-500">LUNCH</p>
+                                <p class="text-gray-400 text-sm">Large Green Salad with Pumpkin seeds and Lemon dressing.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Task Section -->
+                    <div class="bg-white/5 border border-white/10 p-5 rounded-3xl">
+                        <h3 class="font-black text-xl mb-4">DAILY MISSION</h3>
+                        <ul class="space-y-3">
+                            <li class="flex items-center text-sm font-bold"><span class="w-6 text-yellow-500">✓</span> Walk ${(7000 + (day*200)).toLocaleString()} Steps</li>
+                            <li class="flex items-center text-sm font-bold"><span class="w-6 text-yellow-500">✓</span> Hand Power: 4 Sets of Max Grip</li>
+                            <li class="flex items-center text-sm font-bold"><span class="w-6 text-yellow-500">✓</span> 3L Water intake</li>
+                        </ul>
+                    </div>
+
+                    ${day === currentDay ? `
+                        <button onclick="completeDay(${day})" class="w-full bg-yellow-500 text-black py-5 rounded-3xl font-black text-xl shadow-[0_10px_40px_rgba(251,191,36,0.2)]">
+                            MARK DAY ${day} COMPLETE
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function closeDetail() {
+            document.getElementById('detail-panel').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        function completeDay(day) {
+            if (day === currentDay) {
+                currentDay++;
+                localStorage.setItem('mtc_day', currentDay);
+                updateProgressUI();
+                renderGrid();
+                closeDetail();
+            }
+        }
+
+        function updateProgressUI() {
+            const p = Math.min(Math.round(((currentDay - 1) / totalDays) * 100), 100);
+            document.getElementById('progress-bar').style.width = p + '%';
+            document.getElementById('progress-percent').innerText = p + '%';
+        }
+
+        function resetAll() {
+            if (confirm("Reset MTC Progress?")) {
+                localStorage.clear();
+                window.location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
